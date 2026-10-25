@@ -18,8 +18,7 @@
 5. Cenário 2. Comprometimento de Estação de Trabalho (Windows)
 6. Contramedidas e Mitigações
 7. Conclusão
-8. Vídeo Demonstrativo
-9. Referências
+8. Referências
 
 ## 1. Introdução e Objetivos
 
@@ -297,3 +296,55 @@ IPv4 Netmask    : 255.255.255.0
 Evidência: `evidencias/cenario2/05-pos-exploracao-windows.png`
 
 O comando `sysinfo` confirmou a identidade e a versão do sistema operacional comprometido. O comando `getuid` indicou que a sessão foi obtida no contexto do usuário `VM User` da estação. O comando `ipconfig` apresentou o endereço `192.168.10.30` na interface de rede, confirmando que a sessão correspondia à máquina virtual alvo pretendida.
+
+## 6. Contramedidas e Mitigações
+
+Como o propósito do trabalho é defensivo, cada falha estudada é acompanhada de sua respectiva mitigação.
+
+| Vulnerabilidade | Mitigação |
+|-----------------|-----------|
+| vsftpd 2.3.4 (CVE-2011-2523) | Atualização para uma versão oficial íntegra, verificação de hashes dos pacotes antes da instalação, segmentação da rede e substituição do FTP por SFTP |
+| Serviços legados como Telnet e rlogin | Desativação dos protocolos em texto claro e adoção do SSH para acesso remoto |
+| Execução de artefato no Windows (shell reverso) | Manutenção do Microsoft Defender e do firewall ativos, uso de antivírus com análise de comportamento, aplicação do princípio do menor privilégio nas contas de usuário, bloqueio de execução de arquivos de origem não confiável e conscientização do usuário contra engenharia social |
+
+## 7. Conclusão
+
+O trabalho demonstrou, de ponta a ponta e em ambiente de laboratório isolado, o ciclo de um teste de intrusão em dois alvos virtuais distintos. No Cenário 1 o alvo Linux foi comprometido pela exploração de um backdoor presente em uma versão adulterada do vsftpd, resultando em acesso imediato no nível de root. No Cenário 2 o alvo Windows, que não apresentava serviços expostos, foi comprometido por um shell reverso, no qual um artefato executado na própria estação estabeleceu uma sessão remota interativa com a estação atacante.
+
+Os dois cenários evidenciam princípios centrais da segurança da informação. O Cenário 1 mostra o risco de utilizar software desatualizado e de origem não verificada, já que uma única dependência comprometida permitiu o controle total do sistema. O Cenário 2 mostra que a ausência de serviços expostos não torna uma estação invulnerável, pois a execução de um arquivo malicioso pelo próprio usuário contorna as defesas de perímetro. Em ambos os casos, as contramedidas apontam para a mesma direção, a saber, atualização constante, redução da superfície de ataque, menor privilégio e atenção ao fator humano.
+
+## 8. Referências
+
+MITRE. CVE-2011-2523. Disponível em https://cve.mitre.org
+
+NIST. National Vulnerability Database. Disponível em https://nvd.nist.gov
+
+Rapid7. Metasploitable 2 Exploitability Guide.
+
+Documentação oficial do Nmap. Disponível em https://nmap.org/book
+
+## Estrutura do Repositório
+
+```
+.
+├── README.md
+├── .gitignore
+├── .gitattributes
+├── evidencias
+│   ├── cenario1
+│   │   ├── 01-ping-conectividade.png
+│   │   ├── 02-nmap-scan.png
+│   │   ├── 03-exploit-sessao-root.png
+│   │   └── 04-pos-exploracao.png
+│   └── cenario2
+│       ├── 00-ping-rede-isolada.png
+│       ├── 01-defender-desativado.png
+│       ├── 01b-defender-tamper-off.png
+│       ├── 02-nmap-windows.png
+│       ├── 03-msfvenom-payload.png
+│       ├── 03b-download-artefato.png
+│       ├── 04-meterpreter-sessao.png
+│       └── 05-pos-exploracao-windows.png
+└── scripts
+    └── setup-rede-lab.sh
+```
