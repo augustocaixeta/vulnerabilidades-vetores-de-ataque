@@ -97,3 +97,82 @@ ping -c 3 192.168.10.10
 ```
 
 Evidência: `evidencias/cenario1/01-ping-conectividade.png`
+
+## 4. Cenário 1. Comprometimento de Infraestrutura Linux (Metasploitable)
+
+> Alvo de laboratório intencionalmente vulnerável (Metasploitable 2), de propriedade do autor, executado em máquina virtual isolada.
+
+### 4.1 Reconhecimento e Varredura
+
+A varredura de portas, versões de serviço e detecção de sistema operacional foi conduzida a partir do Kali com o Nmap. A opção `-sV` solicita a identificação da versão de cada serviço, a opção `-O` realiza a detecção do sistema operacional do alvo e a opção `-n` desativa a resolução de nomes, adequada ao ambiente isolado sem DNS.
+
+```bash
+sudo nmap -sV -O -n 192.168.10.10
+```
+
+Evidência: `evidencias/cenario1/02-nmap-scan.png`
+
+A varredura retornou vinte e três portas abertas, a maioria executando versões antigas de serviços. O sistema operacional foi identificado como Linux com kernel da série 2.6. Os serviços de maior relevância para a análise estão consolidados na tabela a seguir.
+
+| Porta | Serviço | Versão | Observação |
+|-------|---------|--------|-----------|
+| 21 | ftp | vsftpd 2.3.4 | Versão associada a backdoor documentado |
+| 22 | ssh | OpenSSH 4.7p1 | Versão desatualizada |
+| 23 | telnet | Linux telnetd | Protocolo em texto claro |
+| 139 e 445 | netbios e smb | Samba 3.x | Associado ao CVE-2007-2447 |
+| 6667 | irc | UnrealIRCd | Associado ao CVE-2010-2075 |
+| 3306 | mysql | MySQL 5.0.51a | Banco de dados exposto |
+
+### 4.2 Vulnerabilidade Selecionada
+
+A partir dos resultados da enumeração, foi selecionado o serviço vsftpd 2.3.4 na porta 21 como vetor de estudo.
+
+| Campo | Valor |
+|-------|-------|
+| Serviço | vsftpd 2.3.4 na porta 21/TCP |
+| CVE | CVE-2011-2523 |
+| CVSS | 10.0, classificada como crítica |
+| Tipo | Backdoor com execução remota de código |
+
+Em 2011 o pacote oficial de distribuição do vsftpd 2.3.4 teve seu código fonte comprometido com a inserção de um backdoor. O caso é reconhecido como um exemplo histórico de ataque à cadeia de suprimentos, no qual o comprometimento ocorre na origem do software distribuído aos usuários. É justamente por isso que a versão foi escolhida para o estudo: ela ilustra o risco de software de origem não verificada.
+
+### 4.3 Demonstração da Falha
+
+A demonstração foi conduzida de forma controlada a partir do Kali, acionando o backdoor conhecido presente nessa versão específica e adulterada do vsftpd 2.3.4. O procedimento, amplamente documentado no guia público do Metasploitable 2, evidencia o impacto da falha sem camadas de automação intermediárias.
+
+Estabelecida a conexão com o serviço FTP na porta 21, o servidor respondeu com a saudação `220 (vsFTPd 2.3.4)`, confirmando a versão vulnerável. O envio de credenciais que acionam o gatilho do backdoor faz o serviço passar a escutar em uma porta secundária, à qual se conecta em seguida.
+
+Evidência: `evidencias/cenario1/03-exploit-sessao-root.png`
+
+A conexão abriu um shell interativo no sistema alvo, sem solicitação de autenticação, caracterizando o comprometimento total daquela máquina virtual de laboratório.
+
+### 4.4 Pós-exploração
+
+Com o shell estabelecido, foram executados comandos de leitura para comprovar o controle do sistema e o nível de privilégio obtido.
+
+```bash
+id
+whoami
+hostname
+ifconfig
+```
+
+As saídas obtidas foram as seguintes.
+
+```
+id
+uid=0(root) gid=0(root)
+whoami
+root
+hostname
+metasploitable
+ifconfig
+eth0      Link encap:Ethernet  HWaddr 08:00:27:88:53:2c
+          inet addr:192.168.10.10  Bcast:192.168.10.255  Mask:255.255.255.0
+          inet6 addr: fe80::a00:27ff:fe88:532c/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+```
+
+Evidência: `evidencias/cenario1/04-pos-exploracao.png`
+
+O comando `id` retornou UID igual a zero, o que comprova o comprometimento total do alvo, uma vez que o acesso foi obtido já no nível máximo de privilégio do sistema. O comando `hostname` retornou `metasploitable` e o `ifconfig` apresentou o endereço `192.168.10.10` na interface `eth0`, confirmando que o shell estava em execução dentro da máquina virtual alvo e não na estação atacante.
