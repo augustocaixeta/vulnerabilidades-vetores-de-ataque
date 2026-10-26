@@ -18,7 +18,8 @@
 5. Cenário 2. Comprometimento de Estação de Trabalho (Windows)
 6. Contramedidas e Mitigações
 7. Conclusão
-8. Referências
+8. Vídeo Demonstrativo
+9. Referências
 
 ## 1. Introdução e Objetivos
 
@@ -339,7 +340,11 @@ O trabalho demonstrou, de ponta a ponta e em ambiente de laboratório isolado, o
 
 Os dois cenários evidenciam princípios centrais da segurança da informação. O Cenário 1 mostra o risco de utilizar software desatualizado e de origem não verificada, já que uma única dependência comprometida permitiu o controle total do sistema. O Cenário 2 mostra que a ausência de serviços expostos não torna uma estação invulnerável, pois a execução de um arquivo malicioso pelo próprio usuário contorna as defesas de perímetro. Em ambos os casos, as contramedidas apontam para a mesma direção, a saber, atualização constante, redução da superfície de ataque, menor privilégio e atenção ao fator humano.
 
-## 8. Referências
+## 8. Vídeo Demonstrativo
+
+O vídeo demonstrativo das duas simulações, realizadas no ambiente de laboratório isolado, está disponível em: https://youtu.be/X_vv0IWQT2Q
+
+## 9. Referências
 
 MITRE. CVE-2011-2523. Disponível em https://cve.mitre.org
 
